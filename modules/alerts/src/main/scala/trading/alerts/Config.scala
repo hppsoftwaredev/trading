@@ -1,7 +1,5 @@
 package trading.alerts
 
-import scala.concurrent.duration.*
-
 import cats.effect.kernel.Async
 import cats.syntax.all.*
 import ciris.*
@@ -15,14 +13,10 @@ final case class AlertsConfig(
 )
 
 object Config:
-  //extension [F[_]](cv: ConfigValue[F, A])
-  //def fallback(value: A): ConfigValue[F, Type] =
-  //cv.default(value)
-
   def load[F[_]: Async]: F[AlertsConfig] =
     (
-      env("PULSAR_URI").as[PulsarURI].default(PulsarURI("pulsar://localhost:6650")),
-      env("REDIS_URI").as[RedisURI].default(RedisURI("redis://localhost"))
+      env("PULSAR_URI").as[PulsarURI].fallback("pulsar://localhost:6650"),
+      env("REDIS_URI").as[RedisURI].fallback("redis://localhost").covary[F]
     ).parMapN { (pulsarUri, redisUri) =>
       val pulsar =
         PulsarConfig.Builder
